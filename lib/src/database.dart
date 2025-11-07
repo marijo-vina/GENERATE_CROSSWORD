@@ -32,9 +32,11 @@ class AppDatabase extends _$AppDatabase {
   Future<void> actualizarPalabras(List<String> nuevasPalabras) {
     return transaction(() async {
       await delete(palabras).go();
-      final listaParaInsertar = nuevasPalabras.map((p) => PalabrasCompanion.insert(palabra: p));
+      final listaParaInsertar = nuevasPalabras.map(
+        (p) => PalabrasCompanion.insert(palabra: p),
+      );
       await batch((batch) {
-        batch.insertAll(this.palabras, listaParaInsertar);
+        batch.insertAll(palabras, listaParaInsertar);
       });
     });
   }

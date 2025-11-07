@@ -5,7 +5,6 @@ import 'package:built_collection/built_collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'connectivity_provider.dart';
@@ -118,8 +117,6 @@ Stream<model.WorkQueue> workQueue(Ref ref) async* {
   );
 }
 
-
-
 @riverpod
 class Puzzle extends _$Puzzle {
   Timer? _timer;
@@ -141,7 +138,7 @@ class Puzzle extends _$Puzzle {
             workQueue.crossword,
             wordList,
           )).then((newPuzzle) {
-            state = GameSession(puzzle: newPuzzle);
+            state = GameSession(puzzle: newPuzzle, username: 'Player');
             iniciarJuego();
           });
         }
@@ -153,6 +150,7 @@ class Puzzle extends _$Puzzle {
         crossword: model.Crossword.crossword(width: 0, height: 0),
         candidateWords: BuiltSet<String>(),
       ),
+      username: 'Player',
     );
   }
 
@@ -170,8 +168,13 @@ class Puzzle extends _$Puzzle {
         state = state.copyWith(isGameOver: true);
         audioService.stopMusic();
         audioService.playGameOverMusic();
+        insertUserScore(state.username, state.score);
       }
     });
+  }
+
+  void setUserName(String username) {
+    state = state.copyWith(username: username);
   }
 
   void palabraEncontrada() {
@@ -202,6 +205,7 @@ class Puzzle extends _$Puzzle {
         state = state.copyWith(isGameOver: true);
         audioService.stopMusic();
         audioService.playGameOverMusic();
+        insertUserScore(state.username, state.score);
       }
     } else {
       debugPrint('Invalid word selection: $word');
@@ -231,5 +235,4 @@ Future<model.CrosswordPuzzleGame> _puzzleFromCrosswordTrampoline(
 
 model.CrosswordPuzzleGame? _puzzleSelectWordTrampoline(
   (model.CrosswordPuzzleGame, model.Location, String, model.Direction) args,
-) =>
-    args.$1.selectWord(location: args.$2, word: args.$3, direction: args.$4);
+) => args.$1.selectWord(location: args.$2, word: args.$3, direction: args.$4);

@@ -35,8 +35,10 @@ class CrosswordPuzzleWidget extends ConsumerWidget {
           );
           final selectedCharacter = ref.watch(
             puzzleProvider.select(
-              (session) =>
-                  session.puzzle.crosswordFromSelectedWords.characters[location],
+              (session) => session
+                  .puzzle
+                  .crosswordFromSelectedWords
+                  .characters[location],
             ),
           );
           final alternateWords = ref.watch(

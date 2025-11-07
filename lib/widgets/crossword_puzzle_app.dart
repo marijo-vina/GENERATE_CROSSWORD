@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../connectivity_provider.dart';
 import '../providers.dart';
+import '../src/supabase_client.dart';
 import 'crossword_generator_widget.dart';
 import 'crossword_puzzle_widget.dart';
 import 'puzzle_completed_widget.dart';
@@ -13,33 +14,50 @@ class CrosswordPuzzleApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<AsyncValue<List<ConnectivityResult>>>(
-      connectivityProvider,
-      (previous, next) {
-        if (next.value == null) return;
-        final isConnected =
-            next.value!.isNotEmpty && next.value![0] != ConnectivityResult.none;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isConnected ? 'Device is online' : 'Device is offline',
-            ),
-          ),
-        );
-      },
-    );
+    ref.listen<AsyncValue<List<ConnectivityResult>>>(connectivityProvider, (
+      previous,
+      next,
+    ) {
+      if (next.value == null) return;
+      final isConnected =
+          next.value!.isNotEmpty && next.value![0] != ConnectivityResult.none;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isConnected ? 'Device is online' : 'Device is offline'),
+        ),
+      );
+    });
 
     ref.listen(puzzleProvider.select((p) => p.isGameOver), (previous, next) {
       if (next) {
+        final score = ref.read(puzzleProvider).score;
+        final usernameController = TextEditingController();
+
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             title: Text('Game Over'),
-            content: Text('You found ${ref.read(puzzleProvider).score} words!'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('You found $score words!'),
+                TextField(
+                  controller: usernameController,
+                  decoration: InputDecoration(labelText: 'Enter your name'),
+                ),
+              ],
+            ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text('OK'),
+                onPressed: () {
+                  final username = usernameController.text;
+                  if (username.isNotEmpty) {
+                    ref.read(puzzleProvider.notifier).setUserName(username);
+                    insertUserScore(username, score);
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Text('Save Score'),
               ),
             ],
           ),
@@ -66,7 +84,7 @@ class CrosswordPuzzleApp extends ConsumerWidget {
                 child: Consumer(
                   builder: (context, ref, _) {
                     final workQueueAsync = ref.watch(workQueueProvider);
-final puzzleSolved = ref.watch(
+                    final puzzleSolved = ref.watch(
                       puzzleProvider.select((session) => session.puzzle.solved),
                     );
 
@@ -82,7 +100,8 @@ final puzzleSolved = ref.watch(
                         return CrosswordGeneratorWidget();
                       },
                       loading: () => Center(child: CircularProgressIndicator()),
-                      error: (error, stackTrace) => Center(child: Text('$error')),
+                      error: (error, stackTrace) =>
+                          Center(child: Text('$error')),
                     );
                   },
                 ),
@@ -107,10 +126,7 @@ class _GameInfoBar extends ConsumerWidget {
       padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Text('Score: $score'),
-          Text('Time: $tiempo'),
-        ],
+        children: [Text('Score: $score'), Text('Time: $tiempo')],
       ),
     );
   }

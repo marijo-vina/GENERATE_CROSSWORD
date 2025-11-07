@@ -96,10 +96,12 @@ abstract class CrosswordWord
     required Direction direction,
     required Location location,
   }) {
-    return CrosswordWord((b) => b
-      ..word = word
-      ..direction = direction
-      ..location.replace(location));
+    return CrosswordWord(
+      (b) => b
+        ..word = word
+        ..direction = direction
+        ..location.replace(location),
+    );
   }
 
   /// Constructor for [CrosswordWord].
@@ -214,7 +216,7 @@ abstract class WorkQueue implements Built<WorkQueue, WorkQueueBuilder> {
   factory WorkQueue([void Function(WorkQueueBuilder)? updates]) = _$WorkQueue;
 
   WorkQueue._();
-}                                                          // To here.
+} // To here.
 
 // Add from here.
 /// Display information for the current state of the crossword solve.
@@ -266,7 +268,7 @@ abstract class DisplayInfo implements Built<DisplayInfo, DisplayInfoBuilder> {
   factory DisplayInfo([void Function(DisplayInfoBuilder)? updates]) =
       _$DisplayInfo;
   DisplayInfo._();
-}                                                          // To here.
+} // To here.
 
 /// A crossword puzzle. This is a grid of characters with words placed in it.
 /// The puzzle constraint is in the English crossword puzzle tradition.
@@ -394,7 +396,8 @@ abstract class Crossword implements Built<Crossword, CrosswordBuilder> {
     // Edit from here
     // If overlap is required, make sure that the word overlaps with an existing
     // word. Skip this test if the crossword is empty.
-    if (words.isNotEmpty && !overlap && requireOverlap) {  // To here.
+    if (words.isNotEmpty && !overlap && requireOverlap) {
+      // To here.
       return null;
     }
 
@@ -746,7 +749,6 @@ abstract class CrosswordPuzzleGame
   CrosswordCharacter,
   WorkQueue,
   DisplayInfo,
-  CrosswordPuzzleGame,                                     // Add this line
+  CrosswordPuzzleGame, // Add this line
 ])
 final Serializers serializers = _$serializers;
-
